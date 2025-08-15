@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Sistema CEMADEN</title>
+    <link rel="stylesheet" href="styles/main.css">
+    <link rel="stylesheet" href="styles/dashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css">
+</head>
+<body>
+    <div class="dashboard-container">
+        <nav class="sidebar">
+            <div class="sidebar-header">
+                <i class="fas fa-cloud-rain"></i>
+                <h2>CEMADEN</h2>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li><a href="#dashboard" class="menu-item active" data-section="dashboard">
+                    <i class="fas fa-tachometer-alt"></i> Dashboard
+                </a></li>
+                <li><a href="#pluviometros" class="menu-item" data-section="pluviometros">
+                    <i class="fas fa-map-marker-alt"></i> Pluviômetros
+                </a></li>
+                <li><a href="#alertas" class="menu-item" data-section="alertas">
+                    <i class="fas fa-exclamation-triangle"></i> Alertas
+                </a></li>
+                <li><a href="#relatorios" class="menu-item" data-section="relatorios">
+                    <i class="fas fa-chart-bar"></i> Relatórios
+                </a></li>
+                <li><a href="#usuarios" class="menu-item" data-section="usuarios">
+                    <i class="fas fa-users"></i> Usuários
+                </a></li>
+            </ul>
+            
+            <div class="sidebar-footer">
+                <div class="user-info">
+                    <i class="fas fa-user"></i>
+                    <span id="userName">Usuário</span>
+                </div>
+                <button id="logoutBtn" class="btn-logout">
+                    <i class="fas fa-sign-out-alt"></i> Sair
+                </button>
+            </div>
+        </nav>
+        
+        <main class="main-content">
+            <header class="main-header">
+                <h1 id="pageTitle">Dashboard</h1>
+                <div class="header-actions">
+                    <div class="notification-bell">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-count" id="notificationCount">0</span>
+                    </div>
+                    <div class="current-time" id="currentTime"></div>
+                </div>
+            </header>
+            
+            <div class="content-area">
+                <!-- Dashboard Section -->
+                <section id="dashboard-section" class="content-section active">
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-map-marker-alt"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="totalPluviometros">0</h3>
+                                <p>Pluviômetros Ativos</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="alertasAtivos">0</h3>
+                                <p>Alertas Ativos</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-cloud-rain"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="precipitacaoMedia">0mm</h3>
+                                <p>Precipitação Média</p>
+                            </div>
+                        </div>
+                        
+                        <div class="stat-card">
+                            <div class="stat-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3 id="usuariosOnline">0</h3>
+                                <p>Usuários Online</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="dashboard-grid">
+                        <div class="dashboard-card">
+                            <h3>Mapa de Monitoramento</h3>
+                            <div id="map" class="map-container"></div>
+                        </div>
+                        
+                        <div class="dashboard-card">
+                            <h3>Alertas Recentes</h3>
+                            <div id="recentAlerts" class="alerts-list"></div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Pluviômetros Section -->
+                <section id="pluviometros-section" class="content-section">
+                    <div class="section-header">
+                        <h2>Gerenciamento de Pluviômetros</h2>
+                        <button id="addPluviometroBtn" class="btn-primary">
+                            <i class="fas fa-plus"></i> Adicionar Pluviômetro
+                        </button>
+                    </div>
+                    
+                    <div class="filters">
+                        <select id="estadoFilter">
+                            <option value="">Todos os Estados</option>
+                            <option value="SC">Santa Catarina</option>
+                            <option value="RS">Rio Grande do Sul</option>
+                            <option value="PR">Paraná</option>
+                        </select>
+                        
+                        <select id="cidadeFilter">
+                            <option value="">Todas as Cidades</option>
+                        </select>
+                        
+                        <input type="text" id="searchPluviometro" placeholder="Buscar pluviômetro...">
+                    </div>
+                    
+                    <div class="table-container">
+                        <table id="pluviometrosTable">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Nome</th>
+                                    <th>Cidade</th>
+                                    <th>Estado</th>
+                                    <th>Status</th>
+                                    <th>Última Medição</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </section>
+                
+                <!-- Alertas Section -->
+                <section id="alertas-section" class="content-section">
+                    <div class="section-header">
+                        <h2>Sistema de Alertas</h2>
+                        <button id="createAlertBtn" class="btn-primary">
+                            <i class="fas fa-plus"></i> Criar Alerta
+                        </button>
+                    </div>
+                    
+                    <div class="alerts-grid">
+                        <div class="alert-card">
+                            <h3>Configurar Alertas</h3>
+                            <form id="alertForm">
+                                <div class="form-group">
+                                    <label for="alertPluviometro">Pluviômetro:</label>
+                                    <select id="alertPluviometro" required></select>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="alertThreshold">Limite de Precipitação (mm):</label>
+                                    <input type="number" id="alertThreshold" min="0" step="0.1" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="alertEmail">E-mail para Notificação:</label>
+                                    <input type="email" id="alertEmail" required>
+                                </div>
+                                
+                                <button type="submit" class="btn-primary">Criar Alerta</button>
+                            </form>
+                        </div>
+                        
+                        <div class="alert-card">
+                            <h3>Alertas Ativos</h3>
+                            <div id="activeAlerts" class="active-alerts-list"></div>
+                        </div>
+                    </div>
+                </section>
+                
+                <!-- Relatórios Section -->
+                <section id="relatorios-section" class="content-section">
+                    <div class="section-header">
+                        <h2>Relatórios</h2>
+                        <button id="generateReportBtn" class="btn-primary">
+                            <i class="fas fa-file-pdf"></i> Gerar Relatório
+                        </button>
+                    </div>
+                    
+                    <div class="report-filters">
+                        <div class="form-group">
+                            <label for="reportType">Tipo de Relatório:</label>
+                            <select id="reportType">
+                                <option value="daily">Diário</option>
+                                <option value="weekly">Semanal</option>
+                                <option value="monthly">Mensal</option>
+                                <option value="custom">Período Personalizado</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="reportStartDate">Data Início:</label>
+                            <input type="date" id="reportStartDate">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="reportEndDate">Data Fim:</label>
+                            <input type="date" id="reportEndDate">
+                        </div>
+                    </div>
+                    
+                    <div class="chart-container">
+                        <canvas id="precipitationChart"></canvas>
+                    </div>
+                    
+                    <div id="reportsList" class="reports-list"></div>
+                </section>
+                
+                <!-- Usuários Section -->
+                <section id="usuarios-section" class="content-section">
+                    <div class="section-header">
+                        <h2>Gerenciamento de Usuários</h2>
+                        <button id="addUserBtn" class="btn-primary">
+                            <i class="fas fa-user-plus"></i> Adicionar Usuário
+                        </button>
+                    </div>
+                    
+                    <div class="table-container">
+                        <table id="usersTable">
+                            <thead>
+                                <tr>
+                                    <th>Nome</th>
+                                    <th>E-mail</th>
+                                    <th>Função</th>
+                                    <th>Status</th>
+                                    <th>Último Acesso</th>
+                                    <th>Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+    
+    <!-- Modals -->
+    <div id="pluviometroModal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Adicionar Pluviômetro</h2>
+            <form id="pluviometroForm">
+                <div class="form-group">
+                    <label for="pluvNome">Nome:</label>
+                    <input type="text" id="pluvNome" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="pluvCidade">Cidade:</label>
+                    <input type="text" id="pluvCidade" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="pluvEstado">Estado:</label>
+                    <select id="pluvEstado" required>
+                        <option value="">Selecione...</option>
+                        <option value="SC">Santa Catarina</option>
+                        <option value="RS">Rio Grande do Sul</option>
+                        <option value="PR">Paraná</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="pluvLatitude">Latitude:</label>
+                    <input type="number" id="pluvLatitude" step="any" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="pluvLongitude">Longitude:</label>
+                    <input type="number" id="pluvLongitude" step="any" required>
+                </div>
+                
+                <button type="submit" class="btn-primary">Salvar</button>
+            </form>
+        </div>
+    </div>
+    
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/pluviometros.js"></script>
+    <script src="js/alerts.js"></script>
+    <script src="js/reports.js"></script>
+    <script src="js/users.js"></script>
+</body>
+</html>
